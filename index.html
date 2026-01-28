@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamHub Premium - Nonton Gratis Tanpa Iklan</title>
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --bg-body: #0a0a0a;
+            --bg-card: #141414;
+            --bg-hover: #1f1f1f;
+            --primary: #e50914; /* Netflix Red style */
+            --text-main: #ffffff;
+            --text-sec: #b3b3b3;
+            --radius: 8px;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 4%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+            position: fixed;
+            width: 100%;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            background-color: #000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links li a {
+            font-size: 0.9rem;
+            color: var(--text-sec);
+            transition: var(--transition);
+        }
+
+        .nav-links li a:hover, .nav-links li a.active {
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid transparent;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--text-sec);
+            background: #000;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 5px;
+            outline: none;
+            width: 150px; /* Expand on mobile via JS if needed */
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 80vh;
+            width: 100%;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, var(--bg-body) 0%, transparent 60%),
+                        linear-gradient(to right, rgba(0,0,0,0.8) 0%, transparent 60%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+        }
+
+        .badge-premium {
+            background-color: #f5c518;
+            color: #000;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            line-height: 1.1;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: var(--text-sec);
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #bd0610;
+        }
+
+        .btn-secondary {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+            margin-left: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- CONTENT SECTIONS --- */
+        .section {
+            padding: 40px 4%;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .movie-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            transition: var(--transition);
+            cursor: pointer;
+            aspect-ratio: 2/3;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.03);
+            z-index: 2;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .movie-card:hover .card-img {
+            opacity: 0.4;
+        }
+
+        .card-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to top, rgba(0,0,0,1), transparent);
+            transform: translateY(10px);
+            transition: var(--transition);
+        }
+
+        .movie-card:hover .card-info {
+            transform: translateY(0);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-sec);
+        }
+
+        .rating-badge {
+            color: #46d369;
+            font-weight: bold;
+        }
+
+        /* --- VIDEO MODAL --- */
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 1000px;
+            background: #111;
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 30px rgba(229, 9, 20, 0.2);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #fff;
+            font-size: 30px;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #fff;
+        }
+
+        .play-icon-large {
+            font-size: 60px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .modal-details {
+            padding: 20px;
+        }
+
+        .modal-title { font-size: 1.5rem; margin-bottom: 10px; }
+        .modal-meta { color: var(--text-sec); font-size: 0.9rem; margin-bottom: 15px; }
+        .modal-desc { line-height: 1.6; color: #ddd; font-size: 0.95rem; }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-sec);
+            font-size: 0.85rem;
+            border-top: 1px solid #222;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2rem; }
+            .grid-container { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+            .nav-links { display: none; } /* Simplified for demo */
+            .navbar { flex-wrap: wrap; gap: 10px; }
+            .search-box { width: 100%; }
+            .search-box input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="logo">Stream<span style="color:#fff">Hub</span></div>
+        <ul class="nav-links">
+            <li><a href="#" class="active" onclick="filterData('all')">Home</a></li>
+            <li><a href="#series" onclick="filterData('series')">Series</a></li>
+            <li><a href="#movies" onclick="filterData('movie')">Movies</a></li>
+            <li><a href="#trending">Trending</a></li>
+        </ul>
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="Cari Film...">
+        </div>
+    </nav>
+
+    <header class="hero" id="hero">
+        </header>
+
+    <main>
+        <section class="section" id="searchSection" style="display:none;">
+            <div class="section-title">Hasil Pencarian</div>
+            <div class="grid-container" id="searchGrid"></div>
+        </section>
+
+        <section class="section" id="trending">
+            <div class="section-title">
+                Trending Now
+                <span style="font-size:0.8rem; font-weight:400; color:var(--text-sec);">Top Rated</span>
+            </div>
+            <div class="grid-container" id="trendingGrid"></div>
+        </section>
+
+        <section class="section" id="latest">
+            <div class="section-title">Baru Ditambahkan</div>
+            <div class="grid-container" id="mainGrid"></div>
+        </section>
+    </main>
+
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div class="video-placeholder">
+                <div class="play-icon-large">▶</div>
+                <h3>Server Premium Ready</h3>
+                <p>Memuat Player...</p>
+                <div style="margin-top:20px; font-size: 0.8rem; color: #888;">(Simulasi Streaming - Tidak ada iklan)</div>
+            </div>
+            <div class="modal-details">
+                <h2 class="modal-title" id="mTitle">Title</h2>
+                <div class="modal-meta">
+                    <span id="mYear">2025</span> • 
+                    <span id="mRating" class="rating-badge">8.5</span> • 
+                    <span id="mType">Movie</span>
+                </div>
+                <p class="modal-desc">
+                    Nikmati tayangan kualitas HD tanpa gangguan iklan. Film/Series ini merupakan salah satu koleksi premium kami. Klik tombol play di atas untuk memulai (Simulasi).
+                </p>
+                <button class="btn btn-primary" style="margin-top:15px; width:100%;">Tonton Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 StreamHub Premium. Data provided by user.</p>
+        <p>No Ads. High Quality. Free Forever.</p>
+    </footer>
+
+    <script>
+        // --- DATA INJECTION ---
+        // Saya menggabungkan data dari file yang Anda berikan (home.js) yang paling lengkap.
+        const rawData = [
+            {"slug": "pernikahan-dini-gen-z-Ia0T3M3N9A8", "title": "Pernikahan Dini Gen Z (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F2f99f7736040d623f55d167b9a67e03a.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "2.9", "year": "2025", "type": "series"},
+            {"slug": "spring-fever-EkaYALmeP55", "title": "Spring Fever (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2Fbee87e274fa3eedf01e2043b8b21dd65.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.6", "year": "2026", "type": "series"},
+            {"slug": "greenland-2-migration-KV3XnbsZcW8", "title": "Greenland 2: Migration (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2Fb81f87d16a989347e53fbc06ba5ad4a0.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "5.7", "year": "2026", "type": "movie"},
+            {"slug": "can-this-love-be-translated-qbRn7BdIFf5", "title": "Can This Love Be Translated? (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F65a8d972774a2f13423e14be95bd4067.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.1", "year": "2026", "type": "series"},
+            {"slug": "algojo-Ewi77E5Q9z8", "title": "Algojo (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2Fc284fb93b4e7354392e28fd068ce33e2.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "6.1", "year": "2026", "type": "series"},
+            {"slug": "love-between-lines-ODlMNr63kf1", "title": "Love Between Lines (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F9fedd6d49192c40d89550b43a0e851ed.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.4", "year": "2026", "type": "series"},
+            {"slug": "sugar-baby-2FsmdIVJ8z5", "title": "Sugar Baby (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F2420be00d13401b234fa9760a9f925e9.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.0", "year": "2025", "type": "series"},
+            {"slug": "pertaruhan-the-series-Qw5ljiyQxG9", "title": "Pertaruhan: The Series (2022)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2Fd654bdec1a72456f8574967256fe8888.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.1", "year": "2022", "type": "series"},
+            {"slug": "singles-inferno-KJLF9VRzev3", "title": "Single's Inferno (2021)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F06b2e7bae55f9c148723d10160bf6c91.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.3", "year": "2021", "type": "series"},
+            {"slug": "idol-i-uz4fyIGUKg1", "title": "Idol I (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F2f1464d1dd281ff62f53e85de9b95b45.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.5", "year": "2025", "type": "series"},
+            {"slug": "no-tail-to-tell-MepdC0qhdm1", "title": "No Tail to Tell (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F37fbdd9a9c92e3b93112e9308a83563d.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.5", "year": "2026", "type": "series"},
+            {"slug": "one-piece-CTqWaizwOp3", "title": "One Piece (1999)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2F94c0c9660459465c063a708d99764856.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "9.0", "year": "1999", "type": "series"},
+            {"slug": "jujutsu-kaisen-gCBS4ln5U9", "title": "Jujutsu Kaisen (2020)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2Fbc9427603613c8c9c239a85b2bbc552b.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.5", "year": "2020", "type": "series"},
+            {"slug": "the-judge-returns-8C3WxQVxXza", "title": "The Judge Returns (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2F528ef3e151ffbe041447f44d48b71ba2.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.3", "year": "2026", "type": "series"},
+            {"slug": "affinity-ah8HEBlyub8", "title": "Affinity (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F01ff944b88984da8b810cc0e1683520f.jpeg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "6.1", "year": "2026", "type": "series"},
+            {"slug": "positively-yours-QsHzUtb0XZ", "title": "Positively Yours (2026)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F18%2F1c91e5f93be7c5d9c4a5a44836ec4f64.jpeg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "6.3", "year": "2026", "type": "series"},
+            {"slug": "taxi-driver-STi4l34SHU7", "title": "Taxi Driver (2021)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F7bf41fb47e8676c416ad1217af9d4b0c.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.1", "year": "2021", "type": "series"},
+            {"slug": "avatar-fire-and-ash-ixOH9eSiw5", "title": "Avatar: Fire and Ash (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2F830cb82db395dad0eab79d0148041071.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.4", "year": "2025", "type": "movie"},
+            {"slug": "zootopia-2-2DvGllr8x09", "title": "Zootopia 2 (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F3266e5b223ff7e3f5023a52985261b2a.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.5", "year": "2025", "type": "movie"},
+            {"slug": "sore-wife-from-the-future-gevO5Z5Igh8", "title": "Sore: Wife from the Future (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F492b6ea8b19179ddc16038a7d09bfecf.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.7", "year": "2025", "type": "movie"},
+            {"slug": "squid-game-indonesian-W9KGuwXQjJ9", "title": "Squid Game [Indonesian] (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2025%2F08%2F06%2F6dc72fa424117a8798cf7b9ca037e2b0.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.9", "year": "2025", "type": "series"},
+            {"slug": "agak-laen-wwuHIDEs4O8", "title": "Agak Laen (2024)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2024%2F07%2F15%2F0f4552a2af6008d8c24e90f43080c603.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.6", "year": "2024", "type": "movie"},
+            {"slug": "better-off-dead-2nL1SJchMN3", "title": "Better Off Dead (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F26%2F40276edd9104a6d2495eebf5c9d22d73.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.8", "year": "2025", "type": "movie"},
+            {"slug": "running-man-WJyoHqeKuK7", "title": "Running Man (2010)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2Fa1b7cf97a4d9e46d6235c9339b1033e1.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "9.1", "year": "2010", "type": "series"},
+            {"slug": "avatar-the-way-of-water-U0sNCcdWsE6", "title": "Avatar: The Way of Water (2022)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2Fed663395823ed58c6a41d681741bfeb1.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.5", "year": "2022", "type": "movie"},
+            {"slug": "attack-on-titan-c0p85b63Xl2", "title": "Attack on Titan (2013)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2F2735770dff71711ed9ad492f40b5695d.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "9.1", "year": "2013", "type": "series"},
+            {"slug": "wednesday-urChTxajYKa", "title": "Wednesday (2022)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2F80e8a90e449f31bdaadd9952165662fb.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250",
+            "rating": "8.0", "year": "2022", "type": "series"},
+            {"slug": "5-cm-6ZbUArPgtq6", "title": "5 cm (2012)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2025%2F11%2F13%2F52a6c4f88af22c1e130c48725cd77176.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "7.3", "year": "2012", "type": "movie"},
+            {"slug": "jumbo-uNzNF09vYYa", "title": "Jumbo (2025)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2Feb9d33c98b3500a3e3f32743e11ac788.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.0", "year": "2025", "type": "movie"},
+            {"slug": "stranger-things-wsymkZvcaU5", "title": "Stranger Things (2016)", "thumbnail": "https://zeldvorik.ru/rebahin21/proxy.php?url=2026%2F01%2F27%2Ff78bdc7ae4b783d16c72aa8e3d35933b.jpg%3Fx-oss-process%3Dimage%2Fresize%252Cw_250", "rating": "8.6", "year": "2016", "type": "series"}
+        ];
+
+        // --- DOM ELEMENTS ---
+        const mainGrid = document.getElementById('mainGrid');
+        const trendingGrid = document.getElementById('trendingGrid');
+        const searchGrid = document.getElementById('searchGrid');
+        const searchSection = document.getElementById('searchSection');
+        const searchInput = document.getElementById('searchInput');
+        const modal = document.getElementById('videoModal');
+        const navbar = document.getElementById('navbar');
+        const hero = document.getElementById('hero');
+
+        // --- FUNCTIONS ---
+
+        // 1. Render Cards
+        function renderCards(data, container) {
+            container.innerHTML = '';
+            if(data.length === 0) {
+                container.innerHTML = '<p style="color:#666">Tidak ada konten ditemukan.</p>';
+                return;
+            }
+            data.forEach(item => {
+                // Clean title if needed (remove year/duration from text if redundant)
+                const cleanTitle = item.title.replace(/^\d{2}:\d{2}\s+/, ''); 
+
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.onclick = () => openModal(item);
+                card.innerHTML = `
+                    <img src="${item.thumbnail}" alt="${cleanTitle}" class="card-img" onerror="this.src='https://via.placeholder.com/250x375/141414/808080?text=No+Image'">
+                    <div class="card-info">
+                        <div class="card-title">${cleanTitle}</div>
+                        <div class="card-meta">
+                            <span>${item.year}</span>
+                            <span class="rating-badge">★ ${item.rating}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 2. Setup Hero Section (Random Recommendation)
+        function setupHero() {
+            // Pick a high rated movie for hero
+            const featured = rawData.find(item => item.slug.includes('avatar-fire')) || rawData[2]; 
+            const cleanTitle = featured.title.replace(/^\d{2}:\d{2}\s+/, ''); 
+            
+            hero.style.backgroundImage = `url('${featured.thumbnail.replace('w_250', 'w_1000')}')`; // Try to get higher res if possible logic (url hack) or just stretch
+            
+            hero.innerHTML = `
+                <div class="hero-content">
+                    <span class="badge-premium">PREMIUM NO ADS</span>
+                    <h1 class="hero-title">${cleanTitle}</h1>
+                    <div class="hero-meta">
+                        <span>${featured.year}</span>
+                        <span style="color:var(--primary)">★ ${featured.rating}</span>
+                        <span>${featured.type.toUpperCase()}</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="openModalBySlug('${featured.slug}')">▶ Putar Sekarang</button>
+                        <button class="btn btn-secondary">+ Info Selengkapnya</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 3. Filtering
+        function getTrending() {
+            // Simulate trending by rating > 7.5
+            return rawData.filter(item => parseFloat(item.rating) > 7.5).slice(0, 6);
+        }
+
+        function filterData(type) {
+            // Reset views
+            document.getElementById('trending').style.display = 'block';
+            document.getElementById('latest').style.display = 'block';
+            searchSection.style.display = 'none';
+            searchInput.value = '';
+
+            let filtered = rawData;
+            if(type !== 'all') {
+                filtered = rawData.filter(item => item.type === type);
+                // Hide trending section if specific category selected to clean view
+                document.getElementById('trending').style.display = 'none';
+                document.querySelector('#latest .section-title').textContent = type === 'movie' ? 'Film Terbaru' : 'Series Terbaru';
+            } else {
+                document.querySelector('#latest .section-title').textContent = 'Baru Ditambahkan';
+            }
+            renderCards(filtered, mainGrid);
+        }
+
+        // 4. Modal Logic
+        function openModal(item) {
+            const cleanTitle = item.title.replace(/^\d{2}:\d{2}\s+/, ''); 
+            document.getElementById('mTitle').innerText = cleanTitle;
+            document.getElementById('mYear').innerText = item.year;
+            document.getElementById('mRating').innerText = item.rating;
+            document.getElementById('mType').innerText = item.type.toUpperCase();
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Stop scrolling
+        }
+
+        function openModalBySlug(slug) {
+            const item = rawData.find(i => i.slug === slug);
+            if(item) openModal(item);
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // 5. Search Logic
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            if(query.length > 0) {
+                document.getElementById('trending').style.display = 'none';
+                document.getElementById('latest').style.display = 'none';
+                searchSection.style.display = 'block';
+                
+                const results = rawData.filter(item => item.title.toLowerCase().includes(query));
+                renderCards(results, searchGrid);
+            } else {
+                filterData('all'); // Reset
+            }
+        });
+
+        // 6. Scroll Effect
+        window.addEventListener('scroll', () => {
+            if(window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Close modal on click outside
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // --- INITIALIZATION ---
+        setupHero();
+        renderCards(getTrending(), trendingGrid);
+        renderCards(rawData, mainGrid);
+
+    </script>
+</body>
+</html>
